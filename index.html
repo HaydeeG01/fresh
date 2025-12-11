@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fresh - Rose Deep Hydration (Redesigned)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* 字体覆盖 */
+        body {
+            font-family: 'Lato', sans-serif;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* 自定义动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 30px, 0);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d4b0b0;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #be8e8e;
+        }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        rose: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            800: '#9f1239',
+                            900: '#881337',
+                        },
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4', // 增加更明显的灰色
+                            200: '#e7e5e4',
+                            850: '#292524',
+                            900: '#1c1917',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-stone-50 text-stone-800 antialiased selection:bg-rose-200 selection:text-rose-900">
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'https://esm.sh/react@18.2.0';
+        import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
+        import {
+            Leaf, Droplets, Shield, ChevronDown, ChevronUp, ShoppingBag,
+            ArrowRight, Sun, Wind, FlaskConical, MapPin, Clock, Heart, RefreshCw, Mail, Instagram, Facebook, Twitter
+        } from 'https://esm.sh/lucide-react@0.263.1';
+
+        // -----------------------------------------------------------------------------
+        // Data & Content 
+        // -----------------------------------------------------------------------------
+
+        const INGREDIENTS = [
+            {
+                name: 'Damask Rose Extract',
+                inci: 'Rosa Damascena Extract',
+                role: 'Soothes & Hydrates',
+                source: 'Isparta, Turkey',
+                desc: 'Sourced from the sustainable fields of Isparta. It captures the rose’s natural aromatic water to ground the senses and calm the skin.'
+            },
+            {
+                name: 'Rose Flower Oil',
+                inci: 'Rosa Damascena Flower Oil',
+                role: 'Nourishes & Softens',
+                source: 'Steam Distilled',
+                desc: 'The precious oil collected drop by drop immediately after harvest. It helps to soothe and dramatically soften the skin texture.'
+            },
+            {
+                name: 'Yarrow Extract',
+                inci: 'Achillea Millefolium Extract',
+                role: 'Refines Texture',
+                source: 'Eastern Europe',
+                desc: 'A resilient botanical that helps smooth roughness and refine the look of pores, creating a perfect canvas.'
+            },
+            {
+                name: 'Hyaluronic Acid',
+                inci: 'Sodium Hyaluronate',
+                role: 'Deep Hydration',
+                source: 'Bio-fermentation',
+                desc: 'Acts like a molecular sponge, attracting and holding up to 1000x its weight in water for plump, dewy skin.'
+            },
+        ];
+
+        const FULL_INCI_LIST = "Aqua (Water), Glycerin, Limnanthes Alba (Meadowfoam) Seed Oil, Caprylic/Capric Triglyceride, Polyglyceryl-10 Myristate, C9-12 Alkane, 1,2-Hexanediol, Polyglycerin-3, Propanediol, Cellulose, Rosa Damascena Flower Water, Rosa Damascena Extract, Rosa Damascena Flower Extract, Achillea Millefolium Extract, Rosa Damascena Flower Oil, Cucumis Sativus (Cucumber) Fruit Extract, Jojoba Esters, Caprylyl Glycol, Acrylates/c10-30 Alkyl Acrylate Crosspolymer, Sodium Stearoyl Glutamate, Coco Caprylate/Caprate, Xanthan Gum, Tocopheryl Acetate, Trisodium Ethylenediamine Disuccinate, Sodium Hyaluronate, Butylene Glycol, Sodium Hydroxide, Pentylene Glycol, Citric Acid, Tocopherol, Chlorphenesin, Sodium Benzoate, Potassium Sorbate, Citronellol, Geraniol.";
+
+        // --- 更换了更高质量、更符合语境的图片源 ---
+        const TIMELINE_EVENTS = [
+            {
+                day: "Day 1",
+                title: "The Selection",
+                location: "Isparta, Turkey · 37°N",
+                content: "The story begins in the quiet rose fields of Isparta. We chose the Damask rose not because it promises miracles, but because it endures. Its petals protect the essential oil, and its scent remains true without synthetic enhancement.",
+                icon: <MapPin className="w-5 h-5" />,
+                image: "https://cdn-gaecj.nitrocdn.com/JMwuRIbFKRytZpZBQQGkRvqmTfGyKhHA/assets/images/optimized/rev-6acc98e/turkeytravelplanner.com/wp-content/uploads/2022/08/Isparta.jpg" // 广阔的玫瑰色田野
+            },
+            {
+                day: "Day 45",
+                title: "Dawn Harvest",
+                location: "Field No.4",
+                content: "Between 4AM and 6AM, hand-harvesting begins. A machine can't sense which bloom is ready, nor can it prevent bruising. Only hands, guided by experience, collect the petals before the sun evaporates the precious oil.",
+                icon: <Sun className="w-5 h-5" />,
+                image: "https://st2.depositphotos.com/23527078/48888/i/450/depositphotos_488883304-stock-photo-female-hands-holding-rose-petals.jpg" // 采摘花朵的手部特写
+            },
+            {
+                day: "Day 46",
+                title: "Slow Distillation",
+                location: "The Copper House",
+                content: "A 6-hour steam distillation ritual using only mountain spring water. Not pressed. Not chemically extracted. Just gently distilled to capture the Rose Flower Oil and Extract, reconnecting us to nature's pace.",
+                icon: <Clock className="w-5 h-5" />,
+                image: "https://knf.com/fileadmin/_processed_/0/4/csm_Lab_Applications_destillation_rotary_evaporation_header_1920_900px_6c68b90767.jpg" // 纯净水/玻璃质感
+            },
+            {
+                day: "Day 60",
+                title: "Yarrow: A New Chapter",
+                location: "Eastern Europe · Spain",
+                content: "We travel beyond the rose fields for Yarrow. It grows in dry winds and rocky soil. Yarrow doesn't shout; it harmonizes. It brings the grounding, herbaceous layer that balances the rose's floral softness.",
+                icon: <Wind className="w-5 h-5" />,
+                image: "https://mygardenersays.com/wp-content/uploads/2019/07/20140508_29copy.jpg" // 干花/草本植物
+            },
+            {
+                day: "Day 76",
+                title: "Modern Science Meets Ritual",
+                location: "The Lab",
+                content: "Science steps in thoughtfully. We add Hyaluronic Acid not to claim magic, but to support what skin already knows how to do: hold onto water. Rose for comfort, Yarrow for balance, Science for structure.",
+                icon: <FlaskConical className="w-5 h-5" />,
+                image: "https://images.unsplash.com/photo-1581093450021-4a7360e9a6b5?q=80&w=800&auto=format&fit=crop" // 干净的实验室/科学感
+            }
+        ];
+
+        // -----------------------------------------------------------------------------
+        // Components
+        // -----------------------------------------------------------------------------
+
+        const Navbar = () => (
+            <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200 transition-all duration-300 shadow-sm">
+                <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+                    <div className="flex-shrink-0">
+                        <img
+                            src="https://assets.bounceexchange.com/assets/uploads/clients/4739/creatives/6b06fb80b815d501ca5f0f9541bb44bd.svg"
+                            alt="Fresh Logo"
+                            className="h-8 md:h-10 object-contain filter grayscale opacity-90 hover:opacity-100 transition-opacity"
+                        />
+                    </div>
+                    <div className="hidden md:flex space-x-12 text-[11px] font-bold tracking-[0.2em] text-stone-600 uppercase">
+                        <a href="#story" className="hover:text-rose-900 transition-colors relative group">
+                            The Journey
+                            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-400 transition-all group-hover:w-full"></span>
+                        </a>
+                        <a href="#philosophy" className="hover:text-rose-900 transition-colors relative group">
+                            Philosophy
+                            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-400 transition-all group-hover:w-full"></span>
+                        </a>
+                        <a href="#ingredients" className="hover:text-rose-900 transition-colors relative group">
+                            Transparency
+                            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-400 transition-all group-hover:w-full"></span>
+                        </a>
+                    </div>
+                    <div className="flex items-center space-x-6">
+                        <a
+                            href="https://e.tb.cn/h.71taZLJAdLSNw60?tk=SEVkftccMhy"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[10px] font-bold tracking-[0.15em] uppercase text-white bg-stone-900 px-5 py-2.5 rounded-full hover:bg-rose-900 transition-all shadow-md hover:shadow-lg"
+                        >
+                            Shop Now
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        );
+
+        const Hero = () => (
+            <section className="relative w-full h-[95vh] flex items-center justify-center overflow-hidden bg-[#FDFBF7]">
+                {/* 1. 背景图区域 */}
+                <div className="absolute inset-0 z-0">
+                    <img
+                        src="https://www.baldhiker.com/wp-content/uploads/2024/06/how-to-draw-a-rose-main.jpg"
+                        alt="Rose Field Landscape"
+                        className="w-full h-full object-cover"
+                    />
+
+                    {/* --- 关键修改：增加渐变遮罩 --- */}
+                    {/* 这层 div 会让图片变暗，从而突显白色文字。从底部的黑色渐变到上部的透明 */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/40 to-black/30 mix-blend-multiply"></div>
+                </div>
+
+                {/* 2. 文字内容区域 */}
+                <div className="relative z-10 text-center px-6 max-w-5xl mx-auto animate-fade-in-up mt-[-5vh]">
+
+                    {/* 小标签：半透明白色背景 + 白色文字 */}
+                    <div className="inline-block border border-white/40 px-4 py-1 rounded-full mb-8 backdrop-blur-md bg-white/10">
+                        <p className="text-[10px] md:text-xs font-bold tracking-[0.3em] text-white uppercase drop-shadow-md">
+                            The Rose Deep Hydration Collection
+                        </p>
+                    </div>
+
+                    {/* 大标题：纯白 + 强阴影 */}
+                    <h1 className="text-6xl md:text-8xl font-serif text-white leading-tight mb-6 drop-shadow-lg filter">
+                        Nature’s pace <br />
+                        {/* 斜体部分：使用浅玫瑰粉色，与深色背景形成漂亮对比 */}
+                        <span className="italic font-light text-rose-200">is our process.</span>
+                    </h1>
+
+                    {/* 描述文字：浅灰白色，保证可读性 */}
+                    <p className="text-base md:text-lg text-stone-200 font-medium tracking-wide max-w-xl mx-auto leading-relaxed drop-shadow-md">
+                        We don't speed up nature. We wait for it. <br />
+                        A story of the Damask Rose, Time, and Balance.
+                    </p>
+                </div>
+
+                {/* 底部箭头：改为白色半透明 */}
+                <div className="absolute bottom-12 left-0 right-0 flex justify-center animate-bounce duration-[2000ms]">
+                    <div className="p-3 rounded-full border border-white/30 backdrop-blur-sm text-white">
+                        <ChevronDown className="w-5 h-5" />
+                    </div>
+                </div>
+            </section>
+        );
+
+        // Section 1: Product Intro - Pure White Background for Clarity
+        const ProductIntro = () => (
+            <section id="story" className="py-24 px-6 bg-white relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-rose-50/50 rounded-full filter blur-[120px] -z-10 translate-x-1/2 -translate-y-1/2"></div>
+                <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-20">
+                    <div className="md:w-1/2 relative group w-full">
+                        <div className="aspect-[4/5] md:aspect-square bg-gradient-to-b from-[#FAF7F5] to-white rounded-t-[150px] rounded-b-[50px] md:rounded-full relative shadow-sm border border-stone-50 flex items-center justify-center p-8">
+                            <img
+                                src="https://www.fresh.com/dw/image/v2/BDJQ_PRD/on/demandware.static/-/Sites-fresh_master_catalog/default/dw0695f241/product_images/H00006661_ingredient_image.png?sw=600&sh=600&sm=cut"
+                                alt="Fresh Rose Emulsion Texture"
+                                className="w-full h-full object-contain hover:scale-105 transition-transform duration-1000 ease-out mix-blend-multiply drop-shadow-xl"
+                            />
+                            <div className="absolute bottom-10 right-0 left-0 text-center">
+                                <span className="inline-block px-4 py-2 bg-white/80 backdrop-blur border border-stone-100 rounded-full text-[10px] tracking-widest uppercase text-stone-600 shadow-sm">
+                                    Deep Hydration · Lightweight
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="md:w-1/2 space-y-8">
+                        <div className="space-y-3">
+                            <h3 className="text-xs font-bold tracking-[0.2em] text-rose-900 uppercase">Rose Deep Hydration Balancing Emulsion</h3>
+                            <h2 className="text-3xl md:text-5xl font-serif text-stone-800 leading-tight">
+                                A fluid moisturizer for <br /><span className="italic text-rose-300">skin that seeks balance.</span>
+                            </h2>
+                        </div>
+                        <p className="text-stone-600 leading-relaxed font-light text-lg">
+                            A lightweight, fluid moisturizer ideal for oily and combination skin. It deeply hydrates, evens texture, and reduces the look of pores—without the weight.
+                        </p>
+                        <div className="pt-4 border-l-2 border-rose-200 pl-6 space-y-4">
+                            <p className="text-sm text-stone-500 italic font-serif leading-loose">
+                                "The rose is an embodiment of beauty... We call it 'nature's eternal wonder'. It holds precious oils that hydrate and soothe, while its scent relaxes the mind."
+                            </p>
+                            <p className="text-[10px] tracking-widest uppercase text-stone-400">
+                                — Lev Glazman & Alina Roytberg, Founders
+                            </p>
+                        </div>
+                        <div className="pt-4 flex flex-wrap gap-4">
+                            <div className="flex items-center space-x-2 text-xs uppercase tracking-wider text-stone-500">
+                                <div className="w-2 h-2 rounded-full bg-rose-200"></div>
+                                <span>Lightweight</span>
+                            </div>
+                            <div className="flex items-center space-x-2 text-xs uppercase tracking-wider text-stone-500">
+                                <div className="w-2 h-2 rounded-full bg-rose-200"></div>
+                                <span>Non-comedogenic</span>
+                            </div>
+                            <div className="flex items-center space-x-2 text-xs uppercase tracking-wider text-stone-500">
+                                <div className="w-2 h-2 rounded-full bg-rose-200"></div>
+                                <span>Milky Texture</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        // Section 2: Timeline - Warm Stone Background to Distinguish from Product Intro
+        const Timeline = () => (
+            <section className="py-32 bg-stone-100 relative overflow-hidden border-t border-b border-stone-200">
+                {/* Decorative backgrounds */}
+                <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-rose-300 to-transparent opacity-50"></div>
+
+                <div className="max-w-7xl mx-auto px-6 relative z-10">
+                    <div className="text-center mb-40">
+                        <span className="text-rose-500 text-4xl mb-4 block">❦</span>
+                        <h2 className="text-5xl md:text-6xl font-serif text-stone-900 mb-6">The Journey of a Rose</h2>
+                        <p className="text-xs tracking-[0.4em] uppercase text-stone-500 font-bold">Crafted from Land, Light, and Time</p>
+                    </div>
+
+                    <div className="relative">
+                        {/* Center Line */}
+                        <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-stone-300 via-rose-300 to-stone-300 md:-ml-[0.5px]"></div>
+
+                        <div className="space-y-32">
+                            {TIMELINE_EVENTS.map((event, index) => {
+                                const isImageRight = index % 2 !== 0;
+
+                                return (
+                                    <div key={index} className={`flex flex-col md:flex-row items-center justify-between group w-full relative ${isImageRight ? 'md:flex-row-reverse' : ''}`}>
+
+                                        {/* Image Side */}
+                                        <div className="w-full md:w-5/12 mb-8 md:mb-0">
+                                            <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-lg shadow-xl transition-all duration-700 group-hover:-translate-y-2 group-hover:shadow-2xl border-4 border-white bg-white`}>
+                                                <div className="absolute inset-0 bg-stone-900/10 group-hover:bg-transparent transition-colors z-10"></div>
+                                                <img
+                                                    src={event.image}
+                                                    alt={event.title}
+                                                    className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-1000"
+                                                />
+                                            </div>
+                                            <div className={`hidden md:block absolute top-1/2 -translate-y-1/2 w-12 h-px bg-rose-300 ${isImageRight ? 'right-[41.6%] mr-4' : 'left-[41.6%] ml-4'}`}></div>
+                                        </div>
+
+                                        {/* Center Icon */}
+                                        <div className="absolute left-4 md:left-1/2 -ml-5 md:-ml-6 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center z-20">
+                                            <div className="w-full h-full bg-stone-50 border-2 border-rose-300 rounded-full flex items-center justify-center text-rose-500 shadow-md transition-all duration-500 group-hover:scale-110 group-hover:bg-rose-500 group-hover:text-white">
+                                                {event.icon}
+                                            </div>
+                                        </div>
+
+                                        {/* Text Side */}
+                                        <div className="w-full md:w-5/12 pl-16 md:pl-0 md:px-8 text-left">
+                                            <div className={`flex flex-col ${isImageRight ? 'md:items-start' : 'md:items-end md:text-right'}`}>
+                                                <div className="flex items-center space-x-3 mb-4">
+                                                    <span className="text-xs font-bold text-white bg-rose-400 px-3 py-1 rounded-full shadow-sm">{event.day}</span>
+                                                </div>
+                                                <h3 className="text-3xl font-serif text-stone-900 mb-4">{event.title}</h3>
+                                                <p className="text-sm text-stone-600 font-normal leading-7 opacity-90">
+                                                    {event.content}
+                                                </p>
+                                                <div className="mt-4 flex items-center gap-2 text-[10px] text-stone-400 uppercase tracking-wider font-bold">
+                                                    <MapPin className="w-3 h-3" />
+                                                    {event.location}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    <div id="philosophy" className="mt-48 relative">
+                        <div className="relative bg-white p-20 rounded-3xl shadow-xl text-center border border-stone-200 max-w-4xl mx-auto z-10 overflow-hidden">
+                            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-rose-200 via-rose-400 to-rose-200"></div>
+                            <Heart className="w-8 h-8 text-rose-400 mx-auto mb-8 fill-rose-50 animate-pulse" />
+                            <h3 className="text-2xl font-serif text-stone-900 mb-8 tracking-wide">The Fresh Philosophy</h3>
+                            <p className="text-stone-700 font-light leading-loose text-lg italic font-serif">
+                                "Beauty that honors origin. Skincare that respects your pace. <br className="hidden md:block" />
+                                No exaggeration. No noise. Just craftsmanship, nature, and care."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        // Section 3: Ingredients - Clean White Background
+        const IngredientTransparency = () => {
+            const [showFullList, setShowFullList] = useState(false);
+            return (
+                <section id="ingredients" className="py-32 px-6 bg-white relative border-b border-stone-100">
+                    <div className="max-w-6xl mx-auto">
+                        <div className="flex flex-col md:flex-row justify-between items-end mb-16 border-b border-stone-100 pb-6">
+                            <div>
+                                <h2 className="text-4xl font-serif text-stone-900 mb-3">Honest Ingredients</h2>
+                                <p className="text-xs tracking-[0.2em] text-stone-500 uppercase font-bold">Purposeful Choices. Nothing in Excess.</p>
+                            </div>
+                            <div className="flex items-center space-x-2 text-rose-800 mt-6 md:mt-0 bg-rose-50 px-5 py-2 rounded-full border border-rose-100">
+                                <Shield className="w-4 h-4" />
+                                <span className="text-[10px] tracking-widest uppercase font-bold">Verified by Experts</span>
+                            </div>
+                        </div>
+                        <div className="grid md:grid-cols-2 gap-8 mb-16">
+                            {INGREDIENTS.map((item, idx) => (
+                                <div key={idx} className="p-8 border border-stone-100 rounded-xl hover:border-rose-300 hover:shadow-xl hover:shadow-rose-100/30 transition-all duration-500 bg-stone-50/50 group relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 w-16 h-16 bg-rose-50 rounded-bl-full -mr-8 -mt-8 group-hover:bg-rose-100 transition-colors"></div>
+                                    <div className="flex justify-between items-start mb-4 relative z-10">
+                                        <h4 className="font-serif text-2xl text-stone-900 group-hover:text-rose-700 transition-colors">{item.name}</h4>
+                                    </div>
+                                    <span className="inline-block text-[9px] uppercase tracking-wider text-rose-700 bg-rose-50 px-2 py-1 rounded border border-rose-100 mb-4 font-bold">{item.source}</span>
+
+                                    <p className="text-[10px] font-mono text-stone-400 mb-4">{item.inci}</p>
+                                    <p className="text-sm text-stone-700 font-normal leading-relaxed border-t border-stone-100 pt-4 group-hover:border-rose-200 transition-colors">
+                                        {item.desc}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="bg-[#FAF9F6] p-8 rounded-xl border border-stone-100 text-center">
+                            <button
+                                onClick={() => setShowFullList(!showFullList)}
+                                className="inline-flex items-center space-x-2 text-xs font-bold tracking-widest uppercase text-stone-600 hover:text-rose-700 transition-colors border-b border-transparent hover:border-rose-700 pb-1"
+                            >
+                                <span>View Full Ingredients List (INCI)</span>
+                                {showFullList ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                            </button>
+                            <div className={`mt-6 overflow-hidden transition-all duration-500 ease-in-out ${showFullList ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+                                <p className="text-[10px] leading-relaxed text-stone-500 font-mono text-justify bg-white p-6 rounded shadow-inner border border-stone-100">
+                                    {FULL_INCI_LIST}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Section 4: Sustainability - Slightly Darker "Stone" Background
+        const Sustainability = () => (
+            <section id="sustainability" className="py-32 px-6 bg-[#EFEFEF] border-t border-stone-200">
+                <div className="max-w-6xl mx-auto">
+                    <div className="flex flex-col md:flex-row gap-16 items-center">
+                        <div className="md:w-1/2 w-full">
+                            <div className="relative group">
+                                <div className="overflow-hidden rounded-2xl shadow-2xl border-4 border-white">
+                                    <img
+                                        src="https://www.hindustantimes.com/web-stories/5-promises-to-be-eco-friendly-in-2023-_NKH5tHCo_xqD73fyKF5/assets/23.jpeg"
+                                        alt="Minimalist Eco Lifestyle"
+                                        className="w-full h-[550px] object-cover hover:scale-105 transition-transform duration-1000 grayscale-[10%]"
+                                    />
+                                </div>
+                                <div className="absolute top-6 left-6 bg-white/90 backdrop-blur px-5 py-3 rounded-lg shadow-lg flex items-center gap-3">
+                                    <RefreshCw className="w-5 h-5 text-green-700" />
+                                    <span className="text-[11px] font-bold tracking-widest uppercase text-stone-900">Refillable & Recyclable</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="md:w-1/2 space-y-12">
+                            <div>
+                                <h2 className="text-5xl font-serif text-stone-900 mb-6">Values of the Essential</h2>
+                                <p className="text-lg text-stone-700 font-light leading-relaxed">
+                                    We believe in a minimalist approach to beauty. High quality, effective, and respectful of the planet. It is not just about the bottle, it is about the lifestyle.
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-1 gap-10">
+                                <div className="flex gap-6 items-start">
+                                    <div className="p-4 bg-white rounded-full text-green-700 shadow-md border border-stone-100">
+                                        <Leaf className="w-6 h-6" />
+                                    </div>
+                                    <div>
+                                        <h4 className="text-xl font-serif text-stone-900 font-bold">Sourced with Respect</h4>
+                                        <p className="text-sm text-stone-600 mt-2 leading-relaxed">
+                                            Our Yarrow is sourced from its native landscapes in Europe, supporting biodiversity and ensuring the plant grows in its natural rhythm.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-6 items-start">
+                                    <div className="p-4 bg-white rounded-full text-blue-700 shadow-md border border-stone-100">
+                                        <Droplets className="w-6 h-6" />
+                                    </div>
+                                    <div>
+                                        <h4 className="text-xl font-serif text-stone-900 font-bold flex items-center gap-3">
+                                            Limited Eco-Refill
+                                            <span className="text-[9px] bg-rose-500 text-white px-2 py-0.5 rounded-full tracking-wider uppercase font-bold">New</span>
+                                        </h4>
+                                        <p className="text-sm text-stone-600 mt-2 leading-relaxed">
+                                            Available this month only. Reuse your glass bottle and reduce packaging waste by 60%. A small choice for a lighter footprint.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer className="bg-stone-900 text-stone-300 py-24 px-6 border-t border-stone-800">
+                <div className="max-w-7xl mx-auto">
+
+                    <div className="flex flex-col md:flex-row justify-between items-center border-b border-stone-800 pb-16 mb-16 gap-10">
+                        <div className="md:w-1/2">
+                            <h3 className="text-3xl font-serif text-white mb-4">Join our journey</h3>
+                            <p className="text-stone-400 font-light text-sm max-w-md">
+                                Subscribe to receive updates, access to exclusive deals, and more.
+                            </p>
+                        </div>
+                        <div className="md:w-1/2 w-full flex gap-2">
+                            <input type="email" placeholder="Enter your email address" className="w-full bg-stone-800 border-none rounded-sm px-6 py-4 text-sm text-white focus:ring-1 focus:ring-rose-400 outline-none placeholder-stone-500" />
+                            <button className="bg-white text-stone-900 px-8 py-4 text-xs font-bold tracking-widest uppercase hover:bg-rose-200 transition-colors">Subscribe</button>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-16">
+                        <div className="col-span-1 md:col-span-1 space-y-6">
+                            {/* LOGO REPLACEMENT: brightness-0 invert makes the image pure white */}
+                            <img
+                                src="https://assets.bounceexchange.com/assets/uploads/clients/4739/creatives/6b06fb80b815d501ca5f0f9541bb44bd.svg"
+                                alt="Fresh Logo"
+                                className="h-12 object-contain brightness-0 invert opacity-90 ml-4"
+                            />
+
+                            <div className="flex gap-4 pt-2">
+                                <a href="#" className="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center hover:bg-rose-800 hover:text-white transition-colors"><Instagram className="w-4 h-4" /></a>
+                                <a href="#" className="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center hover:bg-rose-800 hover:text-white transition-colors"><Facebook className="w-4 h-4" /></a>
+                                <a href="#" className="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center hover:bg-rose-800 hover:text-white transition-colors"><Twitter className="w-4 h-4" /></a>
+                            </div>
+                        </div>
+
+                        <div className="col-span-1 md:col-span-3 grid grid-cols-2 md:grid-cols-3 gap-8 text-[11px] tracking-[0.15em] uppercase font-bold">
+                            <div className="flex flex-col space-y-6">
+                                <span className="text-rose-300 mb-2">About Us</span>
+                                <a href="#" className="hover:text-white transition-colors">Our Story</a>
+                                <a href="#" className="hover:text-white transition-colors">Ingredients</a>
+                                <a href="#" className="hover:text-white transition-colors">Sustainability</a>
+                                <a href="#" className="hover:text-white transition-colors">Diversity & Inclusion</a>
+                            </div>
+                            <div className="flex flex-col space-y-6">
+                                <span className="text-rose-300 mb-2">Support</span>
+                                <a href="#" className="hover:text-white transition-colors">Contact Us</a>
+                                <a href="#" className="hover:text-white transition-colors">Shipping & Returns</a>
+                                <a href="#" className="hover:text-white transition-colors">FAQ</a>
+                                <a href="#" className="hover:text-white transition-colors">Store Locator</a>
+                            </div>
+                            <div className="flex flex-col space-y-6">
+                                <span className="text-rose-300 mb-2">Legal</span>
+                                <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+                                <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
+                                <a href="#" className="hover:text-white transition-colors">Accessibility</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mt-20 pt-8 border-t border-stone-800 flex flex-col md:flex-row justify-between items-center text-[10px] tracking-widest uppercase text-stone-500">
+                        <div className="mb-4 md:mb-0">
+                            © 2024 Fresh Inc. LVMH Group. All Rights Reserved.
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <MapPin className="w-3 h-3" />
+                            <span>United States (English)</span>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const StickyCTA = () => {
+            const [visible, setVisible] = useState(false);
+            useEffect(() => {
+                const handleScroll = () => {
+                    if (window.scrollY > 800) {
+                        setVisible(true);
+                    } else {
+                        setVisible(false);
+                    }
+                };
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            if (!visible) return null;
+
+            return (
+                <div className="fixed bottom-6 left-0 right-0 z-40 px-6 flex justify-center pointer-events-none">
+                    <div className="pointer-events-auto bg-stone-900 text-white p-2 pr-6 rounded-full shadow-2xl flex items-center space-x-4 transition-all duration-500 animate-fade-in-up border border-stone-700">
+                        <div className="bg-rose-500 rounded-full p-3">
+                            <ShoppingBag className="w-4 h-4 text-white" />
+                        </div>
+                        <div className="flex flex-col text-left pr-4 border-r border-stone-700">
+                            <span className="font-serif italic text-sm text-rose-200">Exclusive Offer</span>
+                            <span className="text-[10px] font-bold uppercase tracking-widest">Shop the Story</span>
+                        </div>
+                        <a
+                            href="https://e.tb.cn/h.71taZLJAdLSNw60?tk=SEVkftccMhy"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-bold uppercase hover:text-rose-300 transition-colors flex items-center gap-1"
+                        >
+                            View Product <ArrowRight className="w-3 h-3" />
+                        </a>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <div className="bg-[#FDFBF9] min-h-screen font-sans scroll-smooth">
+                    <Navbar />
+                    <Hero />
+                    <ProductIntro />
+                    <Timeline />
+                    <IngredientTransparency />
+                    <Sustainability />
+                    <Footer />
+                    <StickyCTA />
+                </div>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+    </script>
+</body>
+
+</html>
